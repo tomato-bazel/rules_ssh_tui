@@ -93,8 +93,10 @@ jobs:
           login=examples/hello-tui/hello-tui
           bash .github/roma-qualification/smoke-startup.sh "$products/$server" "$products/$login"
           (cd "$products" && sha256sum "$server" "$login") > "$RUNNER_TEMP/roma-evidence/binaries.sha256"
+          cp -L "$products/$server" "$RUNNER_TEMP/roma-evidence/ssh-tui-server"
           layout="$products/examples/hello-tui/hello-image"
           test -f "$layout/oci-layout" && test -f "$layout/index.json"
+          cp -L "$layout/index.json" "$RUNNER_TEMP/roma-evidence/oci-index.json"
           (cd "$layout" && LC_ALL=C find -L . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) \
             > "$RUNNER_TEMP/roma-evidence/image.sha256"
       - uses: actions/upload-artifact@v4
@@ -145,8 +147,10 @@ jobs:
           login=examples/hello-tui/hello-tui
           bash .github/roma-qualification/smoke-startup.sh "$products/$server" "$products/$login"
           (cd "$products" && sha256sum "$server" "$login") > "$RUNNER_TEMP/bazel-evidence/binaries.sha256"
+          cp -L "$products/$server" "$RUNNER_TEMP/bazel-evidence/ssh-tui-server"
           layout="$products/examples/hello-tui/hello-image"
           test -f "$layout/oci-layout" && test -f "$layout/index.json"
+          cp -L "$layout/index.json" "$RUNNER_TEMP/bazel-evidence/oci-index.json"
           (cd "$layout" && LC_ALL=C find -L . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) \
             > "$RUNNER_TEMP/bazel-evidence/image.sha256"
       - uses: actions/upload-artifact@v4
