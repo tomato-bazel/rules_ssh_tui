@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   roma:
-    name: Roma alpha.4 on Boston
+    name: Roma alpha.6 on Boston
     if: ${{ github.ref == 'refs/heads/ci/roma-qualification' && !github.event.deleted }}
     runs-on: boston-linux-x64-roma-ci
     timeout-minutes: 60
@@ -52,6 +52,8 @@ jobs:
         env:
           HOME: ${{ steps.environment.outputs.home }}
           PATH: ${{ steps.environment.outputs.path }}
+          CC: /usr/bin/gcc
+          ROMA_REPOSITORY_INPUT_ROOTS: /usr/bin:/usr/lib:/usr/include:/usr/local/include
         with:
           version: v0.1.0-alpha.6
           source: 2b152d318b73d8aacaadf247d90318f7e8566f18
@@ -72,6 +74,8 @@ jobs:
         env:
           HOME: ${{ steps.environment.outputs.home }}
           PATH: ${{ steps.environment.outputs.path }}
+          CC: /usr/bin/gcc
+          ROMA_REPOSITORY_INPUT_ROOTS: /usr/bin:/usr/lib:/usr/include:/usr/local/include
           ROMA: ${{ steps.qualification.outputs.executable }}
           MODULE_SOURCES: ${{ steps.qualification.outputs.module-sources }}
         run: |
