@@ -46,6 +46,13 @@ jobs:
             exit 1
           fi
           printf 'home=%s\npath=%s\n' "$scratch/home" "$isolated_path" >> "$GITHUB_OUTPUT"
+      - name: Select the Linux host C toolchain
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          test -x /usr/bin/gcc
+          echo 'CC=/usr/bin/gcc' >> "$GITHUB_ENV"
+          echo 'ROMA_REPOSITORY_INPUT_ROOTS=/usr/bin:/usr/lib:/usr/include:/usr/local/include' >> "$GITHUB_ENV"
       - name: Test with published Roma
         uses: tomato-bazel/setup-tbzl/roma@d4198ff8b1317fa5d1f86e5b2bbe9d2d51d139ab
         env:
