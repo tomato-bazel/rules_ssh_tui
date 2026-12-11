@@ -54,6 +54,14 @@ crate = use_extension(
     "crate",
     isolate = True,
 )
+
+# Keep native ring debug paths stable across execution roots.
+crate.annotation(
+    crate = "ring",
+    patch_args = ["-p1"],
+    patches = ["//:ring-debug-prefix.patch"],
+    version = "0.17.14",
+)
 crate.from_cargo(
     name = "ssh_tui_crates",
     cargo_lockfile = "//:Cargo.lock",

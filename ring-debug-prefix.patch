@@ -1,0 +1,24 @@
+--- a/build.rs
++++ b/build.rs
+@@ -566,6 +566,21 @@
+     } else {
+         compiler
+     };
++
++    if compiler.is_like_gnu() || compiler.is_like_clang() {
++        let mut add_debug_prefix = |root: &Path| {
++            let mut flag = std::ffi::OsString::from("-fdebug-prefix-map=");
++            flag.push(root);
++            flag.push("=/build/ring");
++            let _ = c.flag(flag);
++        };
++        add_debug_prefix(c_root_dir);
++        if let Ok(canonical_root) = fs::canonicalize(c_root_dir) {
++            if canonical_root != c_root_dir {
++                add_debug_prefix(&canonical_root);
++            }
++        }
++    }
+ 
+     let _ = c.include(c_root_dir.join("include"));
+     let _ = c.include(include_dir);
