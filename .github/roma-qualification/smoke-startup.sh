@@ -3,7 +3,7 @@ set -euo pipefail
 
 server=$(realpath "$1")
 login_binary=$(realpath "$2")
-scratch=$(mktemp -d "${RUNNER_TEMP:-/tmp}/ssh-tui-smoke.XXXXXX")
+scratch=$(mktemp -d "${TEST_TMPDIR:-${RUNNER_TEMP:-/tmp}}/ssh-tui-smoke.XXXXXX")
 server_pid=
 cleanup() {
   if [[ -n "$server_pid" ]]; then

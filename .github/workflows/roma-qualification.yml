@@ -47,6 +47,7 @@ jobs:
           fi
           printf 'home=%s\npath=%s\n' "$scratch/home" "$isolated_path" >> "$GITHUB_OUTPUT"
       - name: Build the SSH TUI server and image with Roma
+        id: qualification
         uses: tomato-bazel/setup-tbzl/roma@d4198ff8b1317fa5d1f86e5b2bbe9d2d51d139ab # roma-v0.1.0
         env:
           HOME: ${{ steps.environment.outputs.home }}
@@ -61,10 +62,22 @@ jobs:
             https://registry.tbzl.dev
             https://bcr.bazel.build
           build-args: |
+            --jobs=2
             //server:ssh-tui-server
-            //examples/hello-tui:hello-tui
-            //examples/hello-tui:hello-image
-          test-args: //server/...
+          test-args: |
+            --jobs=2
+            //:startup_test
+      - name: Build the SSH TUI example binary and OCI image with Roma
+        shell: bash
+        env:
+          HOME: ${{ steps.environment.outputs.home }}
+          PATH: ${{ steps.environment.outputs.path }}
+          ROMA: ${{ steps.qualification.outputs.executable }}
+          MODULE_SOURCES: ${{ steps.qualification.outputs.module-sources }}
+        run: |
+          set -euo pipefail
+          "$ROMA" build --fetched "$MODULE_SOURCES" --jobs=2 //examples/hello-tui:hello-tui
+          "$ROMA" build --fetched "$MODULE_SOURCES" --jobs=2 //examples/hello-tui:hello-image
       - name: Smoke test Roma binaries and retain OCI evidence
         shell: bash
         run: |
@@ -113,9 +126,10 @@ jobs:
           printf 'BAZEL_QUALIFICATION_ROOT=%s\n' "$scratch" >> "$GITHUB_ENV"
           bazel=(bazel --nosystem_rc --nohome_rc "--output_user_root=$scratch")
           flags=(--registry=https://registry.tbzl.dev/ --registry=https://bcr.bazel.build/
-            --remote_cache= --remote_executor= --jobs=4)
+            --remote_cache= --remote_executor= --jobs=2)
           "${bazel[@]}" build "${flags[@]}" \
             //server:ssh-tui-server //examples/hello-tui:hello-tui //examples/hello-tui:hello-image
+          "${bazel[@]}" test "${flags[@]}" --test_output=errors //:startup_test
       - name: Smoke test Bazel binaries and retain OCI evidence
         shell: bash
         run: |

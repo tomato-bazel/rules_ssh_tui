@@ -31,6 +31,7 @@ bazel_dep(name = "bazel_skylib", version = "1.8.2")
 bazel_dep(name = "rules_rust", version = "0.70.0")
 bazel_dep(name = "rules_oci", version = "2.2.6")
 bazel_dep(name = "rules_pkg", version = "1.0.1")
+
 # rules_oci 2.2.6 pulls aspect_bazel_lib 2.7.2 by default, whose
 # generated `yq_toolchain.bzl` uses the now-removed kwarg
 # `incompatible_use_toolchain_transition`. Bazel 9.x refuses to load
@@ -43,6 +44,7 @@ rust.toolchain(
     versions = ["1.95.0"],
 )
 use_repo(rust, "rust_toolchains")
+
 register_toolchains("@rust_toolchains//:all")
 
 # Isolated so downstream consumers' crate universes don't collide
