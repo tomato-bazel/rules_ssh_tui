@@ -1,6 +1,11 @@
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
 package(default_visibility = ["//visibility:public"])
 
-exports_files(["MODULE.bazel"])
+exports_files([
+    "MODULE.bazel",
+    "ring-debug-prefix.patch",
+])
 
 # Re-export the base image we pulled in MODULE.bazel so the
 # `ssh_tui_image` macro can reference `@rules_ssh_tui//:base_image`
@@ -9,4 +14,18 @@ exports_files(["MODULE.bazel"])
 alias(
     name = "base_image",
     actual = "@ssh_tui_distroless_cc",
+)
+
+sh_test(
+    name = "startup_test",
+    srcs = [".github/roma-qualification/smoke-startup.sh"],
+    args = [
+        "$(rootpath //server:ssh-tui-server)",
+        "$(rootpath //examples/hello-tui:hello-tui)",
+    ],
+    data = [
+        "//examples/hello-tui",
+        "//server:ssh-tui-server",
+    ],
+    tags = ["requires-network"],
 )

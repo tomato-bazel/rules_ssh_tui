@@ -1,0 +1,25 @@
+--- a/build.rs
++++ b/build.rs
+@@ -566,6 +566,22 @@
+     } else {
+         compiler
+     };
++
++    if compiler.is_like_gnu() || compiler.is_like_clang() {
++        // Remove trailing separators before GCC substitutes the path prefix.
++        let crate_root: PathBuf = c_root_dir.components().collect();
++        let canonical_root = fs::canonicalize(&crate_root).ok();
++        let working_dir = std::env::current_dir().ok();
++        for root in [Some(crate_root), canonical_root, working_dir]
++            .into_iter()
++            .flatten()
++        {
++            let mut flag = std::ffi::OsString::from("-fdebug-prefix-map=");
++            flag.push(root);
++            flag.push("=/build/ring");
++            let _ = c.flag(flag);
++        }
++    }
+ 
+     let _ = c.include(c_root_dir.join("include"));
+     let _ = c.include(include_dir);

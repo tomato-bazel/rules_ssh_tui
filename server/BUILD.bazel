@@ -14,11 +14,17 @@ rust_binary(
     name = "ssh-tui-server",
     srcs = ["src/main.rs"],
     edition = "2021",
-    deps = all_crate_deps(normal = True, package_name = "server"),
     # async-trait + tracing's value-fmt internals are proc-macros and
     # have to be threaded via proc_macro_deps, not the regular deps
     # list, for rules_rust to wire them into rustc's --extern paths.
-    proc_macro_deps = all_crate_deps(proc_macro = True, package_name = "server"),
+    proc_macro_deps = all_crate_deps(
+        package_name = "server",
+        proc_macro = True,
+    ),
+    deps = all_crate_deps(
+        package_name = "server",
+        normal = True,
+    ),
 )
 
 exports_files(["Cargo.toml"])
