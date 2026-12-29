@@ -18,11 +18,11 @@ rust_binary(
 
 ssh_tui_image(
     name = "hello-image",
-    login_binary = ":hello-tui",
+    listen_port = 2222,
     login_args = [
         "--example-flag",
         "demonstration",
     ],
-    listen_port = 2222,
+    login_binary = ":hello-tui",
     repository = "ghcr.io/fastverk/rules_ssh_tui-hello",
 )
