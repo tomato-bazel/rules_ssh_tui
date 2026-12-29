@@ -10,3 +10,5 @@ alias(
     name = "base_image",
     actual = "@ssh_tui_distroless_cc",
 )
+
+exports_files(["README.md"])
